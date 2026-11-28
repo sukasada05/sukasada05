@@ -1,6 +1,7 @@
-# DUKOPS BABINSA05
+# DUKOPS BABINSA
 
 Sistem pelaporan digital untuk Babinsa Koramil 05 Sukasada. Aplikasi ini digunakan untuk membuat laporan kegiatan, mengunggah foto, menandai koordinat wilayah, serta menghasilkan arsip ZIP yang dapat didownload dan dikirim ke Google Drive.
+
 ## Fitur utama
 
 - Pilih desa/kelurahan dari daftar wilayah
