@@ -96,6 +96,13 @@
     font-family: var(--sys-font);
 }
 
+.nav-btn-kalenderbali {
+    background: #1a4a1a;
+    color: #ffffff;
+    font-family: var(--sys-font);
+    text-decoration: none;
+}
+
 .nav-btn-patroli {
     text-decoration: none;
 }
