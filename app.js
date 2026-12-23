@@ -22,11 +22,9 @@ let driveReportRequestId = 0;
 let activeDriveReportKey = "";
 let loadedDriveReportKey = "";
 let tanggalWaktu = "";
-let narrativeDatePrefix = "";
 let submittedDates = [];
 let desaCounter = {};
 let deferredPrompt = null;
-let swWaiting = null;
 const canvasPlaceholderImage = new Image();
 canvasPlaceholderImage.src = 'icons/favicon-96x96.png';
 
@@ -93,23 +91,12 @@ function isStandaloneMode() { return window.matchMedia('(display-mode: standalon
 function updateInstallButtonState() {
     const btn = getInstallButton();
     if (!btn) return;
-    if (swWaiting) {
-        btn.style.display = 'flex';
-        btn.innerHTML = '<i class="fas fa-sync-alt"></i> Update';
-        return;
-    }
     if (!isStandaloneMode() && deferredPrompt) {
         btn.style.display = 'flex';
         btn.innerHTML = '<i class="fas fa-download"></i> Install App';
         return;
     }
     btn.style.display = 'none';
-}
-
-function setWaitingServiceWorker(worker) {
-    swWaiting = worker;
-    updateInstallButtonState();
-    showNotification('⚡ Update tersedia! Tekan tombol untuk memperbarui.', 'success');
 }
 
 let currentApp = null;
@@ -463,7 +450,6 @@ function setupInstallPrompt() {
     });
     if (btn) {
         btn.addEventListener('click', async () => {
-            if (swWaiting) { swWaiting.postMessage({ type: 'SKIP_WAITING' }); return; }
             if (!deferredPrompt) return;
             deferredPrompt.prompt();
             const { outcome } = await deferredPrompt.userChoice;
@@ -478,11 +464,6 @@ function setupInstallPrompt() {
     window.addEventListener('load', updateInstallButtonState);
     document.addEventListener('visibilitychange', updateInstallButtonState);
     window.addEventListener('focus', updateInstallButtonState);
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-            swWaiting = null; updateInstallButtonState(); window.location.reload();
-        });
-    }
 }
 
 // ================= FUNGSI DUKOPS =================
@@ -498,7 +479,6 @@ async function initializeApp() {
         } catch (e) {}
         setupInstallPrompt();
         resetCanvas();
-        setTimeout(() => { showNotification('✅ Sistem siap digunakan!', 'success'); }, 500);
     } catch (error) { console.error("Init error:", error); }
 }
 
@@ -611,7 +591,7 @@ async function loadSelectedDesa() {
 
     selectedDesa = selectedOption.getAttribute('data-raw-name') || selectedOption.textContent || '';
     kordinatList = []; currentKoordinat = "";
-    updateKegiatanLabel(); updateNarrativePrefix(); updateDesaHeaderImage(selectedDesa);
+    updateKegiatanLabel(); updateDesaHeaderImage(selectedDesa);
 
     const desaInfo = normalizeDesaName(selectedDesa);
     const previewDesaEl = document.getElementById('previewDesa');
@@ -648,14 +628,13 @@ async function loadSelectedDesa() {
         
         kordinatList = coordinates.map(coord => `${String(coord.lat).replace(/,/g, '.')},${String(coord.lon).replace(/,/g, '.')},${coord.elevation || ''}`);
         pickRandomKoordinat();
-        showNotification(`Koordinat ${desaInfo.cleanName} dimuat (${kordinatList.length} titik)`, "success");
     } catch (error) {
         if (requestId !== desaCoordinatesRequestId) return;
         if (previewKordinatEl) previewKordinatEl.textContent = "Gagal memuat koordinat";
     } finally {
         if (requestId === desaCoordinatesRequestId) {
             if (loading) loading.style.display = 'none';
-            updatePreview(); updateNarrativePrefix(); checkInputCompletion();
+            updatePreview(); checkInputCompletion();
         }
     }
 }
@@ -694,7 +673,7 @@ function previewImage() {
                     img = new Image(); showNotification("Foto portrait tidak diperbolehkan.", "warning"); checkInputCompletion(); return;
                 }
                 if (kordinatList.length > 0) pickRandomKoordinat();
-                updatePreview(); updateNarrativePrefix();
+                updatePreview();
             };
             img.onerror = function() { showNotification("Gagal memuat gambar", "error"); gambarInput.value = ""; };
         };
@@ -726,7 +705,6 @@ function updateDatePreview() {
         const displayText = formatNarrativeDateTime(date);
         if (label) label.textContent = displayText;
         if (display) display.textContent = displayText;
-        updateNarrativePrefix();
     } else {
         if (display) display.textContent = 'INPUT TANGGAL';
         if (!tglEl) {
@@ -751,21 +729,6 @@ function formatNarrativeDateTime(date) {
     const dateText = date.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
     const timeText = date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/:/g, '.');
     return `${dateText}, ${timeText} Wita`;
-}
-
-function updateNarrativePrefix() {
-    const narasiEl = document.getElementById('narasi');
-    if (!narasiEl || !selectedDesa || !tanggalWaktu || !img || !img.src || !img.complete || !img.naturalWidth) return;
-    const date = new Date(tanggalWaktu);
-    const dateText = date.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-    const nextPrefix = `${dateText}    Babinsa ${normalizeDesaName(selectedDesa).cleanName} `;
-    const currentText = narasiEl.value || '';
-    if (!currentText || currentText === narrativeDatePrefix) { narasiEl.value = nextPrefix; }
-    else if (narrativeDatePrefix && currentText.startsWith(narrativeDatePrefix)) { narasiEl.value = nextPrefix + currentText.slice(narrativeDatePrefix.length); }
-    else { return; }
-    narrativeDatePrefix = nextPrefix;
-    narasiEl.setSelectionRange(narasiEl.value.length, narasiEl.value.length);
-    autoResizeNarasi(narasiEl); checkInputCompletion();
 }
 
 function openDatePicker(event) {
@@ -878,8 +841,7 @@ async function processSubmission() {
         const zipFileNameForDownload = `${baseFileName}.zip`;
 
         const formattedDate = date.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
-        const narasiWithoutDate = narrativeDatePrefix && narasi.startsWith(narrativeDatePrefix) ? narasi.slice(narrativeDatePrefix.length) : narasi;
-        const narasiContent = `${formattedDate}\tBabinsa ${namaDesa} ${narasiWithoutDate.trimStart()}`;
+        const narasiContent = `${formattedDate}\tBabinsa ${namaDesa} ${narasi.trimStart()}`;
 
         // === 1. KOMPRES FOTO KE JPEG (RESIZE 1280px + QUALITY 85%) ===
         const MAX_DIMENSION = 1280;
@@ -950,7 +912,6 @@ function clearInputsAfterSuccessfulSend() {
     img = new Image(); tanggalWaktu = "";
     const tanggalWaktuEl = document.getElementById('tanggalWaktu'); if (tanggalWaktuEl) tanggalWaktuEl.value = "";
     const narasiEl = document.getElementById('narasi'); if (narasiEl) narasiEl.value = "";
-    narrativeDatePrefix = "";
     const gambarEl = document.getElementById('gambar'); if (gambarEl) gambarEl.value = "";
     const gambarNama = document.getElementById('gambarNama'); if (gambarNama) gambarNama.textContent = "Belum ada foto dipilih";
     updatePreview(); resetCanvas(); checkInputCompletion();
@@ -993,7 +954,7 @@ function resetForm() {
     const previewDesaEl = document.getElementById('previewDesa'); if (previewDesaEl) previewDesaEl.textContent = "";
     const previewKordinatEl = document.getElementById('previewKordinat'); if (previewKordinatEl) previewKordinatEl.textContent = "";
     const narasiEl = document.getElementById('narasi'); if (narasiEl) narasiEl.value = "";
-    narrativeDatePrefix = ""; updateKegiatanLabel();
+    updateKegiatanLabel();
     const gambarEl = document.getElementById('gambar'); if (gambarEl) gambarEl.value = "";
     const tanggalWaktuEl = document.getElementById('tanggalWaktu'); if (tanggalWaktuEl) tanggalWaktuEl.value = "";
     const label = document.getElementById('tanggalWaktuLabelText'); if (label) label.textContent = 'Pilih tanggal & waktu';
@@ -1155,12 +1116,26 @@ function showThankYouPopup(desaName, count) { }
 const isFileProtocol = getIsFileProtocol();
 if (!isFileProtocol && 'serviceWorker' in navigator) {
     window.addEventListener('load', function() {
-        navigator.serviceWorker.register('sw.js').then(function(registration) {
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(registration) {
             if (registration.active) console.log('✅ Service Worker is active!');
-            if (registration.waiting) setWaitingServiceWorker(registration.waiting);
+            const checkForUpdates = function() {
+                registration.update().catch(function(error) {
+                    console.warn('❌ Service Worker update check failed:', error);
+                });
+            };
+            checkForUpdates();
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'visible') checkForUpdates();
+            });
             registration.addEventListener('updatefound', function() {
                 const newWorker = registration.installing;
-                if (newWorker) { newWorker.addEventListener('statechange', function() { if (newWorker.state === 'installed' && navigator.serviceWorker.controller) setWaitingServiceWorker(newWorker); }); }
+                if (newWorker) {
+                    newWorker.addEventListener('statechange', function() {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            console.log('✅ Pembaruan siap; akan aktif otomatis setelah aplikasi ditutup.');
+                        }
+                    });
+                }
             });
         }).catch(function(error) { console.log('❌ SW registration failed:', error); });
     });
