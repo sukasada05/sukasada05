@@ -53,6 +53,39 @@ function safeLocalStorageSet(key, value) {
     }
 }
 
+function getNarasiArchiveKey(desaName, monthYear) {
+    return `dukopsNarasiArchive:${desaName}:${monthYear}`;
+}
+
+function getNarasiArchive(desaName, monthYear) {
+    const saved = safeLocalStorageGet(getNarasiArchiveKey(desaName, monthYear), []);
+    return Array.isArray(saved) ? saved.slice(-TARGET_LAPORAN) : [];
+}
+
+function buildCombinedNarasi(desaName, monthYear, narasiContent, reportNumber) {
+    if (reportNumber < 1 || reportNumber > TARGET_LAPORAN) return null;
+
+    let archive = getNarasiArchive(desaName, monthYear);
+    if (reportNumber === 1) archive = [];
+    while (archive.length < reportNumber - 1) archive.push("");
+    if (archive.length >= reportNumber) archive = archive.slice(0, reportNumber - 1);
+    archive.push(narasiContent);
+
+    if (reportNumber === TARGET_LAPORAN) {
+        return {
+            archive,
+            combinedText: archive.filter(Boolean).join('\n\n')
+        };
+    }
+
+    return { archive, combinedText: null };
+}
+
+function saveNarasiArchive(desaName, monthYear, archive) {
+    if (!Array.isArray(archive)) return;
+    safeLocalStorageSet(getNarasiArchiveKey(desaName, monthYear), archive.slice(-TARGET_LAPORAN));
+}
+
 function showNotification(message, type = 'info', duration = 3000) {
     const toast = document.getElementById('win98Toast');
     if (toast) {
@@ -886,6 +919,11 @@ async function processSubmission() {
 
         const formattedDate = date.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
         const narasiContent = `${formattedDate}\tBabinsa ${namaDesa} ${narasi.trimStart()}`;
+        const counterEntry = desaCounter[selectedDesa];
+        const reportNumber = counterEntry && counterEntry.month === monthYear
+            ? Math.max(1, Number(counterEntry.count || 0) + 1)
+            : 1;
+        const narasiResult = buildCombinedNarasi(namaDesa, monthYear, narasiContent, reportNumber);
 
         // === 1. KOMPRES FOTO KE JPEG (RESIZE 1280px + QUALITY 85%) ===
         const MAX_DIMENSION = 1280;
@@ -920,6 +958,9 @@ async function processSubmission() {
         zip.file(`${baseFileName}.jpg`, jpgBase64, { base64: true });
         zip.file(`${baseFileName}.txt`, narasiContent);
         zip.file(`${baseFileName}.json`, JSON.stringify(watermarkData, null, 2));
+        if (narasiResult?.combinedText) {
+            zip.file('gabungan narasi.txt', narasiResult.combinedText);
+        }
 
         const content = await zip.generateAsync({ type: "blob" });
 
@@ -946,6 +987,9 @@ async function processSubmission() {
 
         if (driveUploaded) {
             let desaData = updateDesaCounter(selectedDesa, zipFileNameForDownload);
+            if (narasiResult?.archive) {
+                saveNarasiArchive(namaDesa, monthYear, narasiResult.archive);
+            }
             const driveCount = await updateDriveReportLog(true);
             if (Number.isInteger(driveCount)) { desaData = desaCounter[selectedDesa]; }
             saveLastSuccessfulReport(desaInfo.original, desaData.count, monthYear);
