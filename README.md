@@ -62,6 +62,19 @@ Lalu buka:
 http://localhost:8000/
 ```
 
+## Build dengan Turborepo
+
+Repo ini menggunakan Turborepo untuk menjalankan build aplikasi statis:
+
+```bash
+npm install
+npm run dev
+npm run build
+npm run preview
+```
+
+Hasil build tersedia di folder `dist/`. Workflow GitHub Pages juga membangun dan menerbitkan folder `dist/` secara otomatis.
+
 ## PWA dan GitHub Pages
 
 Aplikasi tersedia di [https://babinsa05.github.io/tombolkd/](https://babinsa05.github.io/tombolkd/) dan dipublikasikan otomatis dari folder root branch `main` melalui GitHub Pages.

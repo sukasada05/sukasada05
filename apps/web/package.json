@@ -1,0 +1,9 @@
+{
+  "name": "@sukasada05/web",
+  "private": true,
+  "version": "2.1.0",
+  "scripts": {
+    "dev": "python3 -m http.server 8000 --directory ../..",
+    "build": "node ../../scripts/build.js"
+  }
+}
