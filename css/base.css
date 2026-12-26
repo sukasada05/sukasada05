@@ -77,7 +77,7 @@ body {
     color: var(--text-light);
     line-height: 1.6;
     min-height: 100vh;
-    background-image: url("../header/header-background.png");
+    background-image: var(--header-background-image, url("../header/header-background.png"));
     background-position: center;
     background-size: cover;
     /* FIX 2: Mengubah 'fixed' menjadi 'scroll' agar WebView Android tidak glitch/putih saat ganti tab */

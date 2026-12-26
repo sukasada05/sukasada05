@@ -24,7 +24,7 @@
    HEADER UTAMA
    ================================================================ */
 .dukops-header {
-    background-image: url('header/header-background.png');
+    background-image: var(--header-background-image, url('../header/header-background.png'));
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
