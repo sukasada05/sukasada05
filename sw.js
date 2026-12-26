@@ -1,5 +1,5 @@
 // Service worker for DUKOPS
-const CACHE_NAME = 'dukops-v55';
+const CACHE_NAME = 'dukops-v56';
 const CDN_URLS = [
     'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
@@ -16,6 +16,7 @@ const PRECACHE_URLS = [
     'js/indonesian-voice.js',
     'js/report-sync.js',
     'js/thankyou-speech.js',
+    'js/header-background.js',
     'css/main.css',
     'css/action-buttons.css',
     'css/attendance.css',
