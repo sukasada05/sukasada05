@@ -27,6 +27,7 @@ Sistem pelaporan digital untuk Babinsa Koramil 05 Sukasada. Aplikasi ini digunak
 
 - `index.html` — halaman utama aplikasi
 - `app.js` — logika aplikasi, validasi, upload, dan integrasi laporan
+- `js/license-config.js` — konfigurasi key aktivasi opsional
 - `css/` — stylesheet aplikasi
 - `js/` — script tambahan JS
 - `data/` — data wilayah dan koordinat desa/kelurahan
@@ -89,6 +90,7 @@ Setelah aplikasi berhasil dibuka saat online, halaman utama, stylesheet, skrip, 
 
 - Aplikasi memerlukan file `data/desa-list.json` dan file koordinat wilayah di folder `data/coordinates/` agar fitur pemilihan desa dan koordinat dapat berjalan.
 - Untuk fungsi upload ke Google Drive dan laporan absensi, aplikasi menggunakan endpoint Google Apps Script yang sudah dikonfigurasi dalam file JavaScript.
+- Key aktivasi diatur pada `js/license-config.js`. Key kosong melewati aktivasi; key yang diisi mengharuskan pengguna mengaktifkan aplikasi satu kali pada browser/perangkat tersebut. Karena aplikasi berjalan di sisi klien, key ini dapat dilihat dan bukan mekanisme perlindungan lisensi yang aman.
 - Aplikasi ini dirancang untuk penggunaan internal/operasional Babinsa dan mungkin memerlukan penyesuaian konfigurasi sesuai lingkungan masing-masing.
 - Sinkronisasi ke aplikasi dokumentasi menggunakan penyimpanan browser, bukan sinkronisasi cloud. Laporan dalam satu dokumen harus berasal dari desa/kelurahan dan bulan yang sama; maksimal 9 laporan. Jika antrean tidak dapat dimasukkan, cetak/simpan dokumen lalu gunakan tombol **Draf Baru**; antrean akan dicoba kembali dan laporan tetap tersimpan.
 - Untuk sinkronisasi lokal, jalankan aplikasi melalui server HTTP/HTTPS (misalnya `python -m http.server 8000`); membuka berkas langsung dengan `file://` tidak menjamin dukungan penyimpanan browser yang diperlukan.
