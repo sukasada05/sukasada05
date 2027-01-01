@@ -77,6 +77,31 @@
         .app-banner { width: 100%; margin: 0 0 8px; overflow: hidden; border-radius: 6px; }
         .app-banner img { display: block; width: 100%; height: auto; object-fit: contain; }
         .app-banner + .nav-buttons { margin-top: 0 !important; }
+        #dukopsLicenseGate[hidden] { display: none; }
+        #dukopsLicenseGate:not([hidden]) {
+            position: fixed; inset: 0; z-index: 2147483647;
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; background: rgba(3, 10, 22, .96);
+            font-family: Arial, sans-serif;
+        }
+        .license-gate-card {
+            box-sizing: border-box; width: min(440px, 100%); padding: 28px;
+            border: 1px solid #7daeff; border-radius: 18px;
+            background: #10213a; color: #fff; text-align: center;
+            box-shadow: 0 20px 60px #0009;
+        }
+        .license-gate-card input, .license-gate-card button {
+            box-sizing: border-box; width: 100%; padding: 13px;
+            border-radius: 9px; font-size: 16px;
+        }
+        .license-gate-card input {
+            border: 1px solid #7daeff; background: #071426; color: #fff;
+        }
+        .license-gate-card button {
+            border: 0; background: #2e7d32; color: #fff;
+            font-weight: bold; cursor: pointer;
+        }
+        #licenseGateError { min-height: 20px; color: #ff8a80; }
 
         .village-start-screen .splash-content {
             width: 92vw; max-width: 430px; width: min(92vw, 430px);
@@ -244,6 +269,18 @@
     </div>
 
     <div id="absenScreenshotArea" style="position: fixed; left: -9999px; top: 0; width: 500px; background: white;"></div>
+    <div id="dukopsLicenseGate" role="dialog" aria-modal="true" aria-labelledby="licenseGateTitle" hidden>
+        <form class="license-gate-card" id="licenseActivationForm">
+            <h2 id="licenseGateTitle">Aktivasi Aplikasi</h2>
+            <p>Masukkan key aktivasi untuk membuka DUKOPS.</p>
+            <label for="licenseActivationKey">Key aktivasi</label>
+            <input id="licenseActivationKey" type="password" autocomplete="off" required>
+            <p id="licenseGateError" role="alert"></p>
+            <button type="submit">Aktivasi dan Lanjutkan</button>
+        </form>
+    </div>
+    <script src="js/license-config.js"></script>
+    <script src="js/license.js"></script>
     <script src="js/indonesian-voice.js"></script>
     <script src="js/report-sync.js"></script>
     <script src="app.js"></script>
