@@ -1,6 +1,6 @@
 // ================= KONFIGURASI AMAN =================
 const APP_CONFIG = {
-    appVersion: '2.1.0',
+    appVersion: '2.1.1',
 
     // URL MAIN WEBHOOK (Script 1)
     googleAppsScriptWebhook: "https://script.google.com/macros/s/AKfycbw5yuRCJla7st-ZR2L77g9Idb29IwahI_fwuW1hhNNmvJGihDGUDbVHsmHmwcxZpA9cVQ/exec",
